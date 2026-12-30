@@ -51,6 +51,9 @@ class Client:
 			except ValueError:
 				raise e
 
+		if r.status_code in (202, 204) and not r.content.strip():
+			return {}
+
 		return r.json()
 
 	def __url(self, path):

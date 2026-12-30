@@ -149,3 +149,17 @@ def test_convert_files_uploads_each(max_parallel_uploads):
 		"attachment; filename*=UTF-8''test.docx", "attachment; filename*=UTF-8''test.pdf"]
 	sent = form(responses.calls[-1])
 	assert sent['Files[0]'] == 'abc' and sent['Files[1]'] == 'abc'
+
+
+@responses.activate
+def test_get_202_empty_body_returns_empty_dict():
+	responses.get(BASE + 'job/test-job-id', status=202, body='')
+
+	assert convertapi.client.get('job/test-job-id') == {}
+
+
+@responses.activate
+def test_get_202_json_body_returns_parsed_json():
+	responses.get(BASE + 'job/test-job-id', status=202, json={ 'Status': 'InProgress' })
+
+	assert convertapi.client.get('job/test-job-id') == { 'Status': 'InProgress' }
